@@ -51,6 +51,7 @@ class SpendingEntry(models.Model):
             models.CheckConstraint(
                 condition=models.Q(amount__gt=0),
                 name='spending_entry_amount_must_be_positive',
+                violation_error_message='Amount must be greater than zero.',
             ),
         ]
         indexes = [
@@ -90,10 +91,12 @@ class MonthlyIncome(models.Model):
             models.CheckConstraint(
                 condition=models.Q(amount__gte=0),
                 name='monthly_income_amount_must_not_be_negative',
+                violation_error_message='Income cannot be negative.',
             ),
             models.CheckConstraint(
                 condition=models.Q(month__day=1),
                 name='monthly_income_month_must_be_first_of_month',
+                violation_error_message='Month must be the first day of a calendar month.',
             ),
         ]
         ordering = ['-month']
