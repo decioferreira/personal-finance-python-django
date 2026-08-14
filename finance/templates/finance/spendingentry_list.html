@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Spending{% endblock %}
+
+{% block content %}
+    <h1>Spending</h1>
+    {% if spending_entries %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Amount</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in spending_entries %}
+                    <tr>
+                        <td>{{ entry.date }}</td>
+                        <td>{{ entry.description }}</td>
+                        <td>{{ entry.category.name }}</td>
+                        <td>{{ entry.amount }}</td>
+                        <td>
+                            <a href="{% url 'spending-entry-update' entry.pk %}">Edit</a>
+                            <a href="{% url 'spending-entry-delete' entry.pk %}">Delete</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No spending entries yet.</p>
+    {% endif %}
+    <p><a href="{% url 'spending-entry-create' %}">Add spending entry</a></p>
+{% endblock %}

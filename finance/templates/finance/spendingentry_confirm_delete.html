@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Delete spending entry{% endblock %}
+
+{% block content %}
+    <h1>Delete spending entry</h1>
+    <p>Delete "{{ spendingentry.description }}" ({{ spendingentry.amount }}) from {{ spendingentry.date }}?</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Delete</button>
+        <a href="{% url 'spending-entry-list' %}">Cancel</a>
+    </form>
+{% endblock %}

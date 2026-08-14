@@ -1,6 +1,6 @@
 from django import forms
 
-from finance.models import Category
+from finance.models import Category, SpendingEntry
 
 
 class CategoryForm(forms.ModelForm):
@@ -33,3 +33,33 @@ class CategoryForm(forms.ModelForm):
         if commit:
             category.save()
         return category
+
+
+class SpendingEntryForm(forms.ModelForm):
+    """Spending entry form scoped to a single user.
+
+    Like CategoryForm, the user is passed in explicitly rather than
+    exposed as a field. The category field's queryset is restricted to
+    the user's own categories, which also makes Django reject a
+    category id belonging to another user as an invalid choice - the
+    ownership check doubles as the form validation.
+    """
+
+    class Meta:
+        model = SpendingEntry
+        fields = ['date', 'amount', 'description', 'category']
+        widgets = {
+            'date': forms.DateInput(attrs={'type': 'date'}),
+        }
+
+    def __init__(self, *args, user, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+        self.fields['category'].queryset = Category.objects.filter(user=user)
+
+    def save(self, commit=True):
+        entry = super().save(commit=False)
+        entry.user = self.user
+        if commit:
+            entry.save()
+        return entry
