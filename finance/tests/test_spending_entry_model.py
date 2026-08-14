@@ -3,6 +3,7 @@ from decimal import Decimal
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 
@@ -104,6 +105,18 @@ class TestSpendingEntryModel:
                 description='Mystery',
                 category=None,
             )
+
+    def test_full_clean_rejects_non_positive_amount(self, user, category):
+        entry = SpendingEntry(
+            user=user,
+            date=datetime.date(2026, 8, 14),
+            amount=Decimal('0.00'),
+            description='Nothing',
+            category=category,
+        )
+
+        with pytest.raises(ValidationError):
+            entry.full_clean()
 
     def test_deleting_category_with_entries_is_protected(self, user, category):
         SpendingEntry.objects.create(
