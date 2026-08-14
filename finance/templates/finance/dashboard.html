@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - {{ month_date|date:"F Y" }}{% endblock %}
+
+{% block content %}
+    <nav aria-label="Month navigation" style="display:flex; justify-content:space-between; border:none; padding:0; margin-bottom:1rem;">
+        <a href="{% url 'dashboard-month' previous_month.year previous_month.month %}">&laquo; Previous</a>
+        <a href="{% url 'dashboard-month' next_month.year next_month.month %}">Next &raquo;</a>
+    </nav>
+
+    <h1>{{ month_date|date:"F Y" }}</h1>
+
+    <section style="display:flex; gap:2rem; flex-wrap:wrap; margin-bottom:1.5rem;">
+        <div>
+            <h2>Income</h2>
+            <p>{{ income }}</p>
+        </div>
+        <div>
+            <h2>Spent</h2>
+            <p>{{ total_spending }}</p>
+        </div>
+        <div>
+            <h2>Remaining</h2>
+            <p>{{ remaining }}</p>
+        </div>
+    </section>
+
+    <h2>Spending by category</h2>
+    {% if category_totals %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in category_totals %}
+                    <tr>
+                        <td>{{ row.category__name }}</td>
+                        <td>{{ row.total }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th>Total</th>
+                    <th>{{ total_spending }}</th>
+                </tr>
+            </tfoot>
+        </table>
+    {% else %}
+        <p>No spending recorded for this month.</p>
+    {% endif %}
+{% endblock %}

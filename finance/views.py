@@ -1,11 +1,23 @@
+import datetime
+
 from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import Http404
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from finance.forms import CategoryForm, SpendingEntryForm
 from finance.models import Category, SpendingEntry
+from finance.services import (
+    income_for_month,
+    remaining_for_month,
+    spending_by_category_for_month,
+    total_spending_for_month,
+)
 
 
 class RegisterView(CreateView):
@@ -93,3 +105,38 @@ class SpendingEntryUpdateView(UserOwnedQuerysetMixin, UpdateView):
 class SpendingEntryDeleteView(UserOwnedQuerysetMixin, DeleteView):
     template_name = 'finance/spendingentry_confirm_delete.html'
     success_url = reverse_lazy('spending-entry-list')
+
+
+def _shift_month(month_date: datetime.date, delta_months: int) -> datetime.date:
+    """Adds or subtracts whole calendar months, carrying over the year."""
+    month_index = month_date.month - 1 + delta_months
+    year = month_date.year + month_index // 12
+    month = month_index % 12 + 1
+    return datetime.date(year, month, 1)
+
+
+@login_required
+def dashboard_current_month(request):
+    """Redirects /dashboard/ to the canonical, bookmarkable URL for today's month."""
+    today = timezone.localdate()
+    return redirect('dashboard-month', year=today.year, month=today.month)
+
+
+@login_required
+def dashboard(request, year: int, month: int):
+    try:
+        month_date = datetime.date(year, month, 1)
+    except ValueError as exc:
+        raise Http404('Invalid year/month.') from exc
+
+    user = request.user
+    context = {
+        'month_date': month_date,
+        'previous_month': _shift_month(month_date, -1),
+        'next_month': _shift_month(month_date, 1),
+        'income': income_for_month(user, month_date),
+        'total_spending': total_spending_for_month(user, month_date),
+        'remaining': remaining_for_month(user, month_date),
+        'category_totals': list(spending_by_category_for_month(user, month_date)),
+    }
+    return render(request, 'finance/dashboard.html', context)
