@@ -4,6 +4,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView
 
+from finance.forms import CategoryForm
 from finance.models import Category
 
 
@@ -30,3 +31,14 @@ class CategoryListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         return Category.objects.filter(user=self.request.user)
+
+
+class CategoryCreateView(LoginRequiredMixin, CreateView):
+    form_class = CategoryForm
+    template_name = 'finance/category_form.html'
+    success_url = reverse_lazy('category-list')
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
