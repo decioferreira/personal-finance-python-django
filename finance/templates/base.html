@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Personal Finance{% endblock %}</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            --gap: 1rem;
+        }
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 40rem;
+            margin: 0 auto;
+            padding: var(--gap);
+            line-height: 1.5;
+        }
+        nav {
+            display: flex;
+            gap: var(--gap);
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid currentColor;
+        }
+        nav a { text-decoration: none; }
+        nav a:hover { text-decoration: underline; }
+        form p { display: flex; flex-direction: column; gap: 0.25rem; }
+        input, select, button {
+            font-size: 1rem;
+            padding: 0.4rem;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 0.4rem; border-bottom: 1px solid currentColor; }
+        .errorlist { color: #c00; padding-left: 1rem; }
+    </style>
+</head>
+<body>
+    <nav>
+        <strong>Personal Finance</strong>
+        {% if user.is_authenticated %}
+            <a href="{% url 'category-list' %}">Categories</a>
+            <form action="{% url 'logout' %}" method="post" style="display:inline">
+                {% csrf_token %}
+                <button type="submit">Log out ({{ user.username }})</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}">Log in</a>
+            <a href="{% url 'register' %}">Register</a>
+        {% endif %}
+    </nav>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

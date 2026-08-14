@@ -132,7 +132,10 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/6.1/topics/auth/default/
 
 LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'dashboard'
+# Points at category-list for now; will move to 'dashboard' once that view
+# exists (Milestone 1 builds categories and spending entries before the
+# monthly dashboard).
+LOGIN_REDIRECT_URL = 'category-list'
 LOGOUT_REDIRECT_URL = 'login'
 
 
