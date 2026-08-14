@@ -60,3 +60,43 @@ class SpendingEntry(models.Model):
 
     def __str__(self) -> str:
         return f'{self.description} ({self.amount})'
+
+
+class MonthlyIncome(models.Model):
+    """A user's total income for one calendar month.
+
+    `month` is stored as the first day of the month (e.g. 2026-08-01)
+    rather than adding separate year/month integer fields. This lets it
+    reuse DateField's validation/comparison/lookups directly, and keeps
+    it directly comparable to SpendingEntry.date without translation.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='monthly_incomes',
+    )
+    month = models.DateField()
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'month'],
+                name='unique_monthly_income_per_user_per_month',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(amount__gte=0),
+                name='monthly_income_amount_must_not_be_negative',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(month__day=1),
+                name='monthly_income_month_must_be_first_of_month',
+            ),
+        ]
+        ordering = ['-month']
+
+    def __str__(self) -> str:
+        return f'{self.month:%Y-%m} ({self.amount})'
