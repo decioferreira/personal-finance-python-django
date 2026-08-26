@@ -22,6 +22,6 @@ urlpatterns = [
         views.SpendingEntryDeleteView.as_view(),
         name='spending-entry-delete',
     ),
-    path('dashboard/', views.dashboard_current_month, name='dashboard'),
+    path('', views.dashboard_current_month, name='dashboard'),
     path('dashboard/<int:year>/<int:month>/', views.dashboard, name='dashboard-month'),
 ]
