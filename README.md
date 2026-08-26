@@ -49,7 +49,8 @@ everything under [Vision](#vision) above.
 
 - Python 3.12, Django 6.1
 - SQLite (development database)
-- Django templates, plain HTML/CSS (no frontend framework)
+- Django templates, Tailwind CSS (via `django-tailwind`, standalone CLI - no
+  Node.js required) and `django-widget-tweaks` for styling form widgets
 - pytest + pytest-django for testing
 - Ruff for linting and formatting
 
@@ -68,6 +69,7 @@ cp .env.example .env   # then edit values as needed; see note below
 
 python manage.py migrate
 python manage.py createsuperuser   # optional, for /admin/
+python manage.py tailwind build    # compiles theme/static/css/dist/styles.css
 ```
 
 `config/settings.py` reads `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, and
@@ -84,6 +86,10 @@ python manage.py runserver
 
 Visit `http://127.0.0.1:8000/register/` to create an account, or
 `http://127.0.0.1:8000/admin/` (with a superuser) to inspect data directly.
+
+While editing templates, run `python manage.py tailwind start` in a separate
+terminal to rebuild `theme/static/css/dist/styles.css` on every change
+(the compiled CSS is gitignored and must be rebuilt locally).
 
 ## Running tests
 
@@ -118,6 +124,8 @@ personal-finance-python-django/
 │   ├── services.py           # monthly aggregation queries (spend/income/remaining)
 │   ├── urls.py
 │   └── views.py
+├── theme/                   # django-tailwind app: Tailwind source/build output
+│   └── static_src/src/styles.css
 ├── requirements/
 │   ├── base.txt
 │   └── dev.txt               # -r base.txt, plus pytest/pytest-django/ruff
