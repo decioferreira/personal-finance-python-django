@@ -3,35 +3,48 @@
 {% block title %}Spending{% endblock %}
 
 {% block content %}
-    <h1>Spending</h1>
-    {% if spending_entries %}
-        <table>
-            <thead>
+<div class="mb-6 flex items-center justify-between">
+    <h1 class="text-2xl font-semibold text-gray-900">Spending</h1>
+    <a
+        href="{% url 'spending-entry-create' %}"
+        class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
+    >
+        Add spending entry
+    </a>
+</div>
+
+{% if spending_entries %}
+    <div class="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+        <table class="w-full text-left text-sm">
+            <thead class="bg-gray-50 text-xs font-medium uppercase tracking-wide text-gray-500">
                 <tr>
-                    <th>Date</th>
-                    <th>Description</th>
-                    <th>Category</th>
-                    <th>Amount</th>
-                    <th></th>
+                    <th class="px-5 py-3">Date</th>
+                    <th class="px-5 py-3">Description</th>
+                    <th class="px-5 py-3">Category</th>
+                    <th class="px-5 py-3">Amount</th>
+                    <th class="px-5 py-3"></th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y divide-gray-200">
                 {% for entry in spending_entries %}
-                    <tr>
-                        <td>{{ entry.date }}</td>
-                        <td>{{ entry.description }}</td>
-                        <td>{{ entry.category.name }}</td>
-                        <td>{{ entry.amount }}</td>
-                        <td>
-                            <a href="{% url 'spending-entry-update' entry.pk %}">Edit</a>
-                            <a href="{% url 'spending-entry-delete' entry.pk %}">Delete</a>
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-5 py-3 text-gray-700">{{ entry.date }}</td>
+                        <td class="px-5 py-3 text-gray-900">{{ entry.description }}</td>
+                        <td class="px-5 py-3 text-gray-700">{{ entry.category.name }}</td>
+                        <td class="px-5 py-3 text-gray-900">{{ entry.amount }}</td>
+                        <td class="px-5 py-3 text-right">
+                            <a href="{% url 'spending-entry-update' entry.pk %}" class="font-medium text-indigo-600 hover:text-indigo-500">Edit</a>
+                            <span class="mx-1 text-gray-300">&middot;</span>
+                            <a href="{% url 'spending-entry-delete' entry.pk %}" class="font-medium text-red-600 hover:text-red-500">Delete</a>
                         </td>
                     </tr>
                 {% endfor %}
             </tbody>
         </table>
-    {% else %}
-        <p>No spending entries yet.</p>
-    {% endif %}
-    <p><a href="{% url 'spending-entry-create' %}">Add spending entry</a></p>
+    </div>
+{% else %}
+    <div class="rounded-xl border border-dashed border-gray-300 px-6 py-12 text-center">
+        <p class="text-sm text-gray-500">No spending entries yet.</p>
+    </div>
+{% endif %}
 {% endblock %}
